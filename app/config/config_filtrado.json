@@ -1,0 +1,11 @@
+{
+  "descripcion": "Configuración del filtro paso banda multitono (basado en bandpass_multitone.py)",
+  
+  "frecuencias_target": [500.0, 1000.0, 2000.0, 7000.0],
+  "_comentario_frecuencias": "Frecuencias de los tonos a analizar en Hz. El filtro dejará pasar solo estas frecuencias ±band_half_width_hz",
+  
+  "band_half_width_hz": 20.0,
+  "_comentario_bandwidth": "Semiancho de banda en Hz alrededor de cada frecuencia target. Ancho total = 2 x band_half_width_hz = 40 Hz",
+  
+  "comentario": "Las frecuencias target definen los tonos a dejar pasar. band_half_width_hz es el semiancho de banda en Hz alrededor de cada frecuencia"
+}

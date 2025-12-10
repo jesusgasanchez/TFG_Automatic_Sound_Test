@@ -1,0 +1,35 @@
+{
+  "descripcion": "Configuración de captura de audio (basado en rec.py)",
+  
+  "directorios": {
+    "out_dir": "C:\\Users\\jesus.garcia\\Documents\\prueba_sonido\\bloques_tests\\Audios_REC",
+    "pc_tone_wav": "C:\\Users\\jesus.garcia\\Documents\\prueba_sonido\\app\\audio_files\\Sonido_prod_v1.wav"
+  },
+  
+  "pantalla": {
+    "screen_tone_uri_der": "file:///mnt/home/zennio/znp_production_test/vecs/Sonido_prod_v1_der.wav",
+    "screen_tone_uri_izq": "file:///mnt/home/zennio/znp_production_test/vecs/Sonido_prod_v1_izq.wav",
+    "screen_record_path": "/mnt/log/grab.wav",
+    "screen_play_uri": "file:///mnt/log/grab.wav",
+    "hosts": ["192.168.88.11"],
+    "port": 50090,
+    "local_port": 61556
+  },
+  
+  "dispositivos": {
+    "output_device_name_substr": "2-USB Audio Device",
+    "input_device_name_substr": "iMM-6C"
+  },
+  
+  "tiempos": {
+    "screen_play_sec": 3.0,
+    "pc_tone_sec": 3.0,
+    "pre_roll_sec": 0.2,
+    "post_roll_sec": 0.5
+  },
+  
+  "audio": {
+    "record_channels": 1,
+    "route_mono_to": "both"
+  }
+}

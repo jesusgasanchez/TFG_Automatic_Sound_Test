@@ -1,0 +1,11 @@
+{
+  "_comentario": "Configuración general del sistema de análisis de audio",
+  
+  "frecuencia_muestreo": 44100,
+  "_comentario_frecuencia": "Frecuencia de muestreo en Hz para todo el sistema (44.1 kHz es estándar de audio)",
+  
+  "perfil_activo": "OBSOLETO - NO SE USA",
+  "_comentario_perfil": "OBSOLETO: El perfil ahora se selecciona por argumento de línea de comandos en main.py. Usar: python main.py [z50|z70v2|z100|base]",
+  
+  "descripcion": "Configuración general del sistema de análisis de audio"
+}
