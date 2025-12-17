@@ -31,7 +31,7 @@ sys.path.insert(0, str(Path(__file__).parent / "app" / "src"))
 from app.src.capture import AudioCapture
 from app.src.filter import BandpassFilter
 from app.src.tone_analyzer import ToneAnalyzer
-from app.src.noise_analyzer import NoiseAnalyzer
+from app.src.noise_analyzer_test import NoiseAnalyzer
 
 
 class AudioAnalysisPipeline:
@@ -69,13 +69,12 @@ class AudioAnalysisPipeline:
         print(f"\n{'='*70}")
         print(f"SISTEMA DE ANÁLISIS DE AUDIO - FLUJO AUTOMATIZADO")
         print(f"{'='*70}")
-        print(f"Tipo de panel: {panel_type.upper()}")
         print(f"Perfil activo: {self.perfil_activo.upper()}")
         print(f"Frecuencia de muestreo: {self.fs} Hz")
         print(f"{'='*70}\n")
     
     def _load_json(self, filename: str) -> Dict[str, Any]:
-        """Carga archivo JSON."""
+        """Carga archivo JSON. en diccionario de Python"""
         filepath = self.base_dir / filename
         with open(filepath, 'r', encoding='utf-8') as f:
             return json.load(f)
@@ -86,7 +85,8 @@ class AudioAnalysisPipeline:
         
         Args:
             seq_type: "SEQ1" o "SEQ2"
-        
+            self.perfil_activo: Perfil activo (z50, z70v2, z100, base)
+            
         Returns:
             Dict con configuración del perfil
         """

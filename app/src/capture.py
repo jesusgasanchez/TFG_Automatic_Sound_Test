@@ -10,7 +10,7 @@ import json
 import time
 from pathlib import Path
 from math import gcd
-from typing import Tuple, Dict, Any, Optional
+from typing import Tuple, Dict, Any
 
 import numpy as np
 import sounddevice as sd
@@ -67,7 +67,7 @@ class AudioCapture:
         return (x.astype(np.float32) / max(-info.min, info.max))
     
     def resample_to(self, x: np.ndarray, fs_src: int, fs_dst: int) -> np.ndarray:
-        """Remuestrea audio de fs_src a fs_dst."""
+        """Remuestrea audio de fs_src a fs_dst. Si ya es de 44100 Hz, no hace nada."""
         if fs_src == fs_dst:
             return self.to_float32(x)
         g = gcd(int(fs_src), int(fs_dst))
@@ -99,18 +99,53 @@ class AudioCapture:
             return np.column_stack([np.zeros_like(x[:, 1]), x[:, 1]])
         return x
     
-    def pick_device_index(self, name_substr: str, want_output: bool = True) -> Optional[int]:
-        """Busca índice de dispositivo por nombre."""
+    def pick_device_index(self, name_substr: str, want_output: bool = True) -> int:
+        """
+        Busca índice de dispositivo por nombre.
+        
+        Args:
+            name_substr: Subcadena a buscar en el nombre del dispositivo
+            want_output: True para dispositivo de salida, False para entrada
+        
+        Returns:
+            int: Índice del dispositivo encontrado
+        
+        Raises:
+            RuntimeError: Si no se encuentra el dispositivo esperado
+        """
         if not name_substr:
-            return None
+            device_type = "salida" if want_output else "entrada"
+            raise RuntimeError(
+                f"[ERROR] No se especifico nombre de dispositivo de {device_type}. "
+                f"Verifique la configuracion."
+            )
+        
         devs = sd.query_devices()
+        device_type = "salida" if want_output else "entrada"
+        
         for i, d in enumerate(devs):
             if name_substr.lower() in d["name"].lower():
                 if want_output and d.get("max_output_channels", 0) > 0:
                     return i
                 if not want_output and d.get("max_input_channels", 0) > 0:
                     return i
-        return None
+        
+        # Si llegamos aquí, no se encontró el dispositivo
+        available_devices = []
+        for i, d in enumerate(devs):
+            if want_output and d.get("max_output_channels", 0) > 0:
+                available_devices.append(f"  [{i}] {d['name']} ({d['max_output_channels']} canales)")
+            elif not want_output and d.get("max_input_channels", 0) > 0:
+                available_devices.append(f"  [{i}] {d['name']} ({d['max_input_channels']} canales)")
+        
+        error_msg = (
+            f"\n[ERROR] Dispositivo de {device_type} esperado no encontrado.\n"
+            f"  Buscando: '{name_substr}'\n\n"
+            f"Dispositivos de {device_type} disponibles:\n" +
+            "\n".join(available_devices) if available_devices else f"  No hay dispositivos de {device_type} disponibles"
+        )
+        
+        raise RuntimeError(error_msg)
     
     def send_udp_command(self, message_bytes: bytes, host: str):
         """Envía comando UDP a la pantalla."""
@@ -145,7 +180,7 @@ class AudioCapture:
             }
         }
     
-    def play_array_on_output(self, audio_stereo: np.ndarray, fs: int, out_idx: Optional[int] = None):
+    def play_array_on_output(self, audio_stereo: np.ndarray, fs: int, out_idx: int):
         """Emite audio por dispositivo de salida."""
         audio = audio_stereo.astype(np.float32, copy=False)
         with sd.OutputStream(device=out_idx, samplerate=fs, channels=2, dtype="float32") as stream:

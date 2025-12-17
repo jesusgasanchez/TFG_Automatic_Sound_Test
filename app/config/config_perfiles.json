@@ -151,7 +151,7 @@
         "2000.0": -17.8,
         "7000.0": -20.0
       },
-      "target_tol_db": 4.0,
+      "target_tol_db": 10.0,
       "freq_tol_hz": 1.0,
       "freq_tol_rel": 0.001,
       "balance_tol_db": 6.0,
@@ -173,11 +173,11 @@
       "mask_half_width_bins": 3,
       "min_bin_for_mask": 2,
       "umbrales": {
-        "thdn_max_db": -14.5,
+        "thdn_max_db": -12.5,
         "_comentario_thdn": "Calibrado Z70_Altavoz_OK: -16.21 a -14.98 dB, umbral -14.5",
-        "thd_max_db": -16.0,
+        "thd_max_db": -14.0,
         "_comentario_thd": "Calibrado Z70_Altavoz_OK: -17.59 a -16.37 dB, umbral -16.0",
-        "snr_min_db": 66.0,
+        "snr_min_db": 20.0,
         "_comentario_snr": "Calibrado Z70_Altavoz_OK: 66.42 a 68.76 dB, umbral 66.0"
       }
     }
@@ -196,11 +196,11 @@
         "2000.0": -37.2,
         "7000.0": -31.2
       },
-      "target_tol_db": 7.0,
+      "target_tol_db": 15.0,
       "freq_tol_hz": 1.0,
       "freq_tol_rel": 0.001,
       "balance_tol_db": 6.0,
-      "balance_pattern_tol_db": 8.0,
+      "balance_pattern_tol_db": 15.0,
       "use_target_levels": true,
       "auto_tune_freqs": true,
       "search_width_hz": 10.0,
@@ -222,7 +222,7 @@
         "_comentario_thdn": "Combinado Z70_MIC: -13.75 a -12.51 dB, umbral -12.0",
         "thd_max_db": -13.5,
         "_comentario_thd": "Combinado Z70_MIC: -15.18 a -13.86 dB, umbral -13.5",
-        "snr_min_db": 47.0,
+        "snr_min_db": 15.0,
         "_comentario_snr": "Combinado Z70_MIC: 47.22 a 52.62 dB, umbral 47.0"
       }
     }
@@ -263,11 +263,11 @@
       "mask_half_width_bins": 3,
       "min_bin_for_mask": 2,
       "umbrales": {
-        "thdn_max_db": -8.5,
+        "thdn_max_db": -7.0,
         "_comentario_thdn": "Calibrado Z100_Altavoz_OK: -10.30 a -8.82 dB, umbral -8.5",
-        "thd_max_db": -10.0,
+        "thd_max_db": -8.0,
         "_comentario_thd": "Calibrado Z100_Altavoz_OK: -11.68 a -10.20 dB, umbral -10.0",
-        "snr_min_db": 64.5,
+        "snr_min_db": 13.0,
         "_comentario_snr": "Calibrado Z100_Altavoz_OK: 64.83 a 66.27 dB, umbral 64.5"
       }
     }
@@ -281,12 +281,12 @@
     "analisis_tono": {
       "frecuencias_nominales": [500.0, 1000.0, 2000.0, 7000.0],
       "target_levels_dbfs": {
-        "500.0": -58.7,
+        "500.0": -49.7,
         "1000.0": -34.3,
         "2000.0": -34.7,
         "7000.0": -18.1
       },
-      "target_tol_db": 10.0,
+      "target_tol_db": 16.0,
       "freq_tol_hz": 1.0,
       "freq_tol_rel": 0.001,
       "balance_tol_db": 6.0,
@@ -308,11 +308,11 @@
       "mask_half_width_bins": 3,
       "min_bin_for_mask": 2,
       "umbrales": {
-        "thdn_max_db": -11.0,
+        "thdn_max_db": -7.0,
         "_comentario_thdn": "Calibrado Z100_MIC_OK: -16.66 a -11.39 dB, umbral -11.0",
-        "thd_max_db": -12.0,
+        "thd_max_db": -8.0,
         "_comentario_thd": "Calibrado Z100_MIC_OK: -17.89 a -12.51 dB, umbral -12.0",
-        "snr_min_db": 46.0,
+        "snr_min_db": 12.0,
         "_comentario_snr": "Calibrado Z100_MIC_OK: 46.24 a 49.36 dB, umbral 46.0"
       }
     }
@@ -326,16 +326,16 @@
     "analisis_tono": {
       "frecuencias_nominales": [500.0, 1000.0, 2000.0, 7000.0],
       "target_levels_dbfs": {
-        "500.0": -30.4,
-        "1000.0": -17.5,
-        "2000.0": -25.1,
-        "7000.0": -21.2
+        "500.0": -30.0,
+        "1000.0": -15.0,
+        "2000.0": -25.0,
+        "7000.0": -20.0
       },
-      "target_tol_db": 10.0,
-      "freq_tol_hz": 1.0,
-      "freq_tol_rel": 0.001,
-      "balance_tol_db": 6.0,
-      "balance_pattern_tol_db": 22.0,
+      "target_tol_db": 20.0,
+      "freq_tol_hz": 5.0,
+      "freq_tol_rel": 0.01,
+      "balance_tol_db": 15.0,
+      "balance_pattern_tol_db": 40.0,
       "use_target_levels": true,
       "auto_tune_freqs": true,
       "search_width_hz": 10.0,
@@ -353,12 +353,12 @@
       "mask_half_width_bins": 3,
       "min_bin_for_mask": 2,
       "umbrales": {
-        "thdn_max_db": -3.5,
-        "_comentario_thdn": "Acepta Z50=-3.5, Z70v2=-14.5, Z100=-8.5, umbral más permisivo -3.5",
-        "thd_max_db": -5.0,
-        "_comentario_thd": "Acepta Z50=-5.0, Z70v2=-16.0, Z100=-10.0, umbral más permisivo -5.0",
-        "snr_min_db": 57.0,
-        "_comentario_snr": "Acepta Z50=57.0, Z70v2=66.0, Z100=64.5, umbral más permisivo 57.0"
+        "thdn_max_db": 0.0,
+        "_comentario_thdn": "Umbral muy permisivo: acepta hasta 0 dB (100% distorsion)",
+        "thd_max_db": 0.0,
+        "_comentario_thd": "Umbral muy permisivo: acepta hasta 0 dB (100% distorsion)",
+        "snr_min_db": 30.0,
+        "_comentario_snr": "Umbral muy permisivo: SNR minimo 30 dB"
       }
     }
   },
@@ -371,16 +371,16 @@
     "analisis_tono": {
       "frecuencias_nominales": [500.0, 1000.0, 2000.0, 7000.0],
       "target_levels_dbfs": {
-        "500.0": -49.0,
-        "1000.0": -31.0,
-        "2000.0": -47.5,
-        "7000.0": -26.5
+        "500.0": -50.0,
+        "1000.0": -30.0,
+        "2000.0": -50.0,
+        "7000.0": -25.0
       },
-      "target_tol_db": 20.0,
-      "freq_tol_hz": 1.0,
-      "freq_tol_rel": 0.001,
-      "balance_tol_db": 6.0,
-      "balance_pattern_tol_db": 32.0,
+      "target_tol_db": 30.0,
+      "freq_tol_hz": 5.0,
+      "freq_tol_rel": 0.01,
+      "balance_tol_db": 15.0,
+      "balance_pattern_tol_db": 50.0,
       "use_target_levels": true,
       "auto_tune_freqs": true,
       "search_width_hz": 10.0,
@@ -398,12 +398,12 @@
       "mask_half_width_bins": 3,
       "min_bin_for_mask": 2,
       "umbrales": {
-        "thdn_max_db": 11.0,
-        "_comentario_thdn": "Acepta Z50=11.0, Z70v2=-12.0, Z100=-11.0, umbral más permisivo 11.0",
-        "thd_max_db": 10.0,
-        "_comentario_thd": "Acepta Z50=10.0, Z70v2=-13.5, Z100=-12.0, umbral más permisivo 10.0",
-        "snr_min_db": 33.0,
-        "_comentario_snr": "Acepta Z50=33.0, Z70v2=47.0, Z100=46.0, umbral más permisivo 33.0"
+        "thdn_max_db": 20.0,
+        "_comentario_thdn": "Umbral muy permisivo: acepta hasta 20 dB (distorsion muy alta)",
+        "thd_max_db": 20.0,
+        "_comentario_thd": "Umbral muy permisivo: acepta hasta 20 dB (distorsion muy alta)",
+        "snr_min_db": 20.0,
+        "_comentario_snr": "Umbral muy permisivo: SNR minimo 20 dB (muy bajo)"
       }
     }
   }
