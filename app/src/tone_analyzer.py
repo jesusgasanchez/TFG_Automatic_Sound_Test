@@ -272,9 +272,7 @@ class ToneAnalyzer:
     
     def print_results(self, result: Dict[str, Any]):
         """Imprime resultados del análisis."""
-        print(f"\n{'='*60}")
-        print(f"ANALISIS DE TONOS - {result['perfil']}")
-        print(f"{'='*60}")
+        print(f"\nAnalisis tono: ")
         
         for f0 in result["freqs_nominal"]:
             info = result["tones"][f0]
@@ -322,9 +320,3 @@ class ToneAnalyzer:
                 )
             
             print(f"  Resultado tono: {'OK' if tone_ok else 'NOK'}")
-        
-        print(
-            f"\n{'='*60}\n"
-            f"Resultado global multitono: {'OK' if result['overall_ok'] else 'NOK'}\n"
-            f"{'='*60}"
-        )

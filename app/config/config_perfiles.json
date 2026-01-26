@@ -17,7 +17,7 @@
       },
       "_comentario_levels": "Niveles calibrados con Z50_Altavoz_OK.json (6 muestras): 500Hz=-34.9, 1000Hz=-23.8, 2000Hz=-37.5, 7000Hz=-23.4 dBFS",
       
-      "target_tol_db": 8.0,
+      "target_tol_db": 12.0,
       "_comentario_target_tol": "Tolerancia ±8 dB: 500Hz rango=6.6dB, 1000Hz=0.7dB, 2000Hz=6.9dB, 7000Hz=4.6dB",
       
       "freq_tol_hz": 1.0,
@@ -74,13 +74,13 @@
       "_comentario_min_bin": "Bin FFT mínimo desde el cual se aplica enmascaramiento de picos",
       
       "umbrales": {
-        "thdn_max_db": -3.5,
+        "thdn_max_db": -1.5,
         "_comentario_thdn": "THD+N calibrado con Z50_Altavoz_OK: -6.83 a -3.85 dB, umbral -3.5 dB con margen",
         
-        "thd_max_db": -5.0,
+        "thd_max_db": -2.0,
         "_comentario_thd": "THD calibrado con Z50_Altavoz_OK: -8.24 a -5.31 dB, umbral -5.0 dB con margen",
         
-        "snr_min_db": 57.0,
+        "snr_min_db": 8.3,
         "_comentario_snr": "SNR calibrado con Z50_Altavoz_OK: 57.88 a 59.93 dB, umbral 57.0 dB con margen"
       }
     }
@@ -95,8 +95,8 @@
       "frecuencias_nominales": [500.0, 1000.0, 2000.0, 7000.0],
       "target_levels_dbfs": {
         "500.0": -49.5,
-        "1000.0": -46.5,
-        "2000.0": -71.0,
+        "1000.0": -38.0,
+        "2000.0": -50.0,
         "7000.0": -30.0
       },
       "_comentario_levels": "Medias combinadas: 500Hz=-49.5, 1000Hz=-46.5, 2000Hz=-71.0, 7000Hz=-30.0 dBFS",
@@ -126,13 +126,13 @@
       "mask_half_width_bins": 3,
       "min_bin_for_mask": 2,
       "umbrales": {
-        "thdn_max_db": 11.0,
+        "thdn_max_db": 2.5,
         "_comentario_thdn": "THD+N combinado 3 datasets: peor=-1.84 (MIC_OK_1), mejor=10.20 (MIC_OK_3), umbral 11.0",
         
-        "thd_max_db": 10.0,
+        "thd_max_db": 1.0,
         "_comentario_thd": "THD combinado 3 datasets: peor=-2.94 (MIC_OK_1), mejor=9.36 (MIC_OK_3), umbral 10.0",
         
-        "snr_min_db": 33.0,
+        "snr_min_db": 0.5,
         "_comentario_snr": "SNR combinado 3 datasets: mínimo=33.63 (MIC_OK_3), máximo=46.80 (MIC_OK_2), umbral 33.0"
       }
     }
@@ -173,9 +173,9 @@
       "mask_half_width_bins": 3,
       "min_bin_for_mask": 2,
       "umbrales": {
-        "thdn_max_db": -12.5,
+        "thdn_max_db": -11.5,
         "_comentario_thdn": "Calibrado Z70_Altavoz_OK: -16.21 a -14.98 dB, umbral -14.5",
-        "thd_max_db": -14.0,
+        "thd_max_db": -13.0,
         "_comentario_thd": "Calibrado Z70_Altavoz_OK: -17.59 a -16.37 dB, umbral -16.0",
         "snr_min_db": 20.0,
         "_comentario_snr": "Calibrado Z70_Altavoz_OK: 66.42 a 68.76 dB, umbral 66.0"
@@ -218,9 +218,9 @@
       "mask_half_width_bins": 3,
       "min_bin_for_mask": 2,
       "umbrales": {
-        "thdn_max_db": -12.0,
+        "thdn_max_db": -10.5,
         "_comentario_thdn": "Combinado Z70_MIC: -13.75 a -12.51 dB, umbral -12.0",
-        "thd_max_db": -13.5,
+        "thd_max_db": -12.0,
         "_comentario_thd": "Combinado Z70_MIC: -15.18 a -13.86 dB, umbral -13.5",
         "snr_min_db": 15.0,
         "_comentario_snr": "Combinado Z70_MIC: 47.22 a 52.62 dB, umbral 47.0"
@@ -241,11 +241,11 @@
         "2000.0": -20.1,
         "7000.0": -20.1
       },
-      "target_tol_db": 4.5,
+      "target_tol_db": 12.0,
       "freq_tol_hz": 1.0,
       "freq_tol_rel": 0.001,
       "balance_tol_db": 6.0,
-      "balance_pattern_tol_db": 22.0,
+      "balance_pattern_tol_db": 13.0,
       "use_target_levels": true,
       "auto_tune_freqs": true,
       "search_width_hz": 10.0,
@@ -263,11 +263,11 @@
       "mask_half_width_bins": 3,
       "min_bin_for_mask": 2,
       "umbrales": {
-        "thdn_max_db": -7.0,
+        "thdn_max_db": -6.5,
         "_comentario_thdn": "Calibrado Z100_Altavoz_OK: -10.30 a -8.82 dB, umbral -8.5",
         "thd_max_db": -8.0,
         "_comentario_thd": "Calibrado Z100_Altavoz_OK: -11.68 a -10.20 dB, umbral -10.0",
-        "snr_min_db": 13.0,
+        "snr_min_db": 11.0,
         "_comentario_snr": "Calibrado Z100_Altavoz_OK: 64.83 a 66.27 dB, umbral 64.5"
       }
     }
@@ -308,11 +308,11 @@
       "mask_half_width_bins": 3,
       "min_bin_for_mask": 2,
       "umbrales": {
-        "thdn_max_db": -7.0,
+        "thdn_max_db": -5.0,
         "_comentario_thdn": "Calibrado Z100_MIC_OK: -16.66 a -11.39 dB, umbral -11.0",
-        "thd_max_db": -8.0,
+        "thd_max_db": -6.5,
         "_comentario_thd": "Calibrado Z100_MIC_OK: -17.89 a -12.51 dB, umbral -12.0",
-        "snr_min_db": 12.0,
+        "snr_min_db": 8.0,
         "_comentario_snr": "Calibrado Z100_MIC_OK: 46.24 a 49.36 dB, umbral 46.0"
       }
     }

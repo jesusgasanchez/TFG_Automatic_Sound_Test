@@ -19,19 +19,20 @@ Ejemplos:
     python main.py z100     # Usa perfil 'z100'
 """
 
+from __future__ import annotations  # Permite usar type hints sin importar los módulos
+
 import json
 import sys
 import threading
 from pathlib import Path
-from typing import Dict, Any, Tuple
-import numpy as np
+from typing import Dict, Any, Tuple, TYPE_CHECKING
 
-# Imports de módulos propios
-sys.path.insert(0, str(Path(__file__).parent / "app" / "src"))
-from app.src.capture import AudioCapture
-from app.src.filter import BandpassFilter
-from app.src.tone_analyzer import ToneAnalyzer
-from app.src.noise_analyzer_test import NoiseAnalyzer
+# Imports solo para type hints (no se ejecutan en runtime)
+if TYPE_CHECKING:
+    import numpy as np
+
+# Imports pesados se cargan con lazy loading (después de validación)
+# numpy, AudioCapture, BandpassFilter, ToneAnalyzer, NoiseAnalyzer
 
 
 class AudioAnalysisPipeline:
@@ -44,6 +45,15 @@ class AudioAnalysisPipeline:
         Args:
             panel_type: Tipo de panel (z50, z70v2, z100, base). Por defecto 'base'.
         """
+        # Lazy imports - cargar módulos pesados solo cuando sea necesario
+        global np, AudioCapture, BandpassFilter, ToneAnalyzer, NoiseAnalyzer
+        import numpy as np
+        sys.path.insert(0, str(Path(__file__).parent / "app" / "src"))
+        from app.src.capture import AudioCapture
+        from app.src.filter import BandpassFilter
+        from app.src.tone_analyzer import ToneAnalyzer
+        from app.src.noise_analyzer import NoiseAnalyzer
+        
         self.base_dir = Path(__file__).parent / "app" / "config"
         
         # Validar panel_type
@@ -65,13 +75,6 @@ class AudioAnalysisPipeline:
         
         # Perfil activo según panel_type
         self.perfil_activo = panel_type
-        
-        print(f"\n{'='*70}")
-        print(f"SISTEMA DE ANÁLISIS DE AUDIO - FLUJO AUTOMATIZADO")
-        print(f"{'='*70}")
-        print(f"Perfil activo: {self.perfil_activo.upper()}")
-        print(f"Frecuencia de muestreo: {self.fs} Hz")
-        print(f"{'='*70}\n")
     
     def _load_json(self, filename: str) -> Dict[str, Any]:
         """Carga archivo JSON. en diccionario de Python"""
@@ -106,33 +109,20 @@ class AudioAnalysisPipeline:
         Returns:
             Dict con todos los resultados
         """
-        print(f"\n{'='*70}")
-        print(f"PROCESANDO {seq_type}")
-        print(f"{'='*70}")
-        
         # Obtener configuración del perfil
         profile_config = self._get_profile_config(seq_type)
         
         # 1. FILTRADO
-        print(f"\n[{seq_type}] Paso 1: Filtrado de señal")
         bandpass = BandpassFilter(self.config_filtrado, self.fs)
         passed, rejected, filter_info = bandpass.apply_filter(audio_data)
-        print(f"[{seq_type}] Filtrado completado")
-        print(f"  RMS original: {filter_info['rms_original']:.6f}")
-        print(f"  RMS filtrada: {filter_info['rms_passed']:.6f}")
-        print(f"  RMS residuo:  {filter_info['rms_rejected']:.6f}")
         
         # 2. ANÁLISIS DE TONOS
-        print(f"\n[{seq_type}] Paso 2: Análisis de tonos")
         tone_analyzer = ToneAnalyzer(profile_config, self.fs)
         tone_results = tone_analyzer.analyze(passed)
-        tone_analyzer.print_results(tone_results)
         
         # 3. ANÁLISIS DE RUIDO
-        print(f"\n[{seq_type}] Paso 3: Análisis de ruido y distorsión")
         noise_analyzer = NoiseAnalyzer(profile_config, self.fs)
         noise_results = noise_analyzer.analyze(passed, rejected)
-        noise_analyzer.print_results(noise_results)
         
         # Resultado consolidado
         overall_ok = tone_results["overall_ok"] and noise_results["ok"]["OVERALL"]
@@ -148,20 +138,15 @@ class AudioAnalysisPipeline:
     def run_seq1(self, capture: AudioCapture, results: Dict[str, Any]):
         """Ejecuta SEQ1 (2 variantes) en un hilo."""
         try:
-            print("\n[THREAD SEQ1] Iniciando capturas (2 variantes)...")
             audio_captures = capture.run_all_sequence_1()
-            
-            print("\n[THREAD SEQ1] Capturas completadas, iniciando procesamientos...")
             
             seq1_results = {}
             
             # Procesar señal derecha
-            print("\n[THREAD SEQ1] Procesando señal DERECHA...")
             audio_der, fs = audio_captures['der']
             seq1_results['der'] = self.process_sequence("SEQ1", audio_der)
             
             # Procesar señal izquierda
-            print("\n[THREAD SEQ1] Procesando señal IZQUIERDA...")
             audio_izq, fs = audio_captures['izq']
             seq1_results['izq'] = self.process_sequence("SEQ1", audio_izq)
             
@@ -185,10 +170,7 @@ class AudioAnalysisPipeline:
     def run_seq2(self, capture: AudioCapture, results: Dict[str, Any]):
         """Ejecuta SEQ2 en un hilo."""
         try:
-            print("\n[THREAD SEQ2] Iniciando captura...")
             audio_seq2, fs = capture.run_sequence_2()
-            
-            print("[THREAD SEQ2] Captura completada, iniciando procesamiento...")
             result_seq2 = self.process_sequence("SEQ2", audio_seq2)
             
             results["SEQ2"] = result_seq2
@@ -210,11 +192,6 @@ class AudioAnalysisPipeline:
         thread_seq1 = threading.Thread(target=self.run_seq1, args=(capture, results))
         thread_seq2 = threading.Thread(target=self.run_seq2, args=(capture, results))
         
-        # Iniciar capturas (se ejecutan secuencialmente pero el procesamiento puede solaparse)
-        print("\n" + "="*70)
-        print("INICIANDO CAPTURAS Y PROCESAMIENTO")
-        print("="*70)
-        
         # Ejecutar SEQ1 primero
         thread_seq1.start()
         thread_seq1.join()  # Esperar a que termine SEQ1
@@ -230,6 +207,70 @@ class AudioAnalysisPipeline:
     
     def _print_summary(self, results: Dict[str, Any]):
         """Imprime resumen final de resultados."""
+        
+        # Imprimir resultados por pantalla según plantilla
+        if results.get("SEQ1") and not results.get("SEQ1_error"):
+            seq1 = results["SEQ1"]
+            
+            # ALTAVOZ DERECHO
+            print("\n" + "="*24)
+            print("ALTAVOZ DERECHO PANTALLA")
+            print("="*24)
+            der = seq1['der']
+            
+            # Análisis de tonos
+            from app.src.tone_analyzer import ToneAnalyzer
+            tone_analyzer = ToneAnalyzer(self._get_profile_config("SEQ1"), self.fs)
+            tone_analyzer.print_results(der['tone_analysis'])
+            
+            # Análisis de ruido
+            from app.src.noise_analyzer import NoiseAnalyzer
+            noise_analyzer = NoiseAnalyzer(self._get_profile_config("SEQ1"), self.fs)
+            noise_analyzer.print_results(der['noise_analysis'])
+            
+            # Resultado altavoz derecho
+            status_der = "OK" if der['overall_ok'] else "NOK"
+            print(f"\nRESULTADO ALTAVOZ DERECHO: {status_der}")
+            
+            # ALTAVOZ IZQUIERDO
+            print("\n" + "="*26)
+            print("ALTAVOZ IZQUIERDO PANTALLA")
+            print("="*26)
+            izq = seq1['izq']
+            
+            # Análisis de tonos
+            tone_analyzer.print_results(izq['tone_analysis'])
+            
+            # Análisis de ruido
+            noise_analyzer.print_results(izq['noise_analysis'])
+            
+            # Resultado altavoz izquierdo
+            status_izq = "OK" if izq['overall_ok'] else "NOK"
+            print(f"\nRESULTADO ALTAVOZ IZQUIERDO: {status_izq}")
+        
+        # MICRÓFONO
+        if results.get("SEQ2") and not results.get("SEQ2_error"):
+            seq2 = results["SEQ2"]
+            
+            print("\n" + "="*18)
+            print("MICROFONO PANTALLA")
+            print("="*18)
+            
+            # Análisis de tonos
+            from app.src.tone_analyzer import ToneAnalyzer
+            from app.src.noise_analyzer import NoiseAnalyzer
+            tone_analyzer = ToneAnalyzer(self._get_profile_config("SEQ2"), self.fs)
+            tone_analyzer.print_results(seq2['tone_analysis'])
+            
+            # Análisis de ruido
+            noise_analyzer = NoiseAnalyzer(self._get_profile_config("SEQ2"), self.fs)
+            noise_analyzer.print_results(seq2['noise_analysis'], is_microphone=True)
+            
+            # Resultado micrófono
+            status_mic = "OK" if seq2['overall_ok'] else "NOK"
+            print(f"\nRESULTADO MICROFONO PANTALLA: {status_mic}")
+        
+        # RESUMEN FINAL
         print("\n" + "="*70)
         print("RESUMEN FINAL")
         print("="*70)
@@ -278,7 +319,134 @@ class AudioAnalysisPipeline:
             print("RESULTADO GLOBAL: TODAS LAS PRUEBAS PASARON")
         else:
             print("RESULTADO GLOBAL: ALGUNAS PRUEBAS FALLARON")
-        print("="*70 + "\n")
+        print("="*70)
+        
+        # JSON FINAL
+        self._print_json_output(results)
+    
+    def _print_json_output(self, results: Dict[str, Any]):
+        """Genera y muestra el JSON con los resultados."""
+        json_output = {"Tests": []}
+        
+        # Altavoz Derecho
+        if results.get("SEQ1") and not results.get("SEQ1_error"):
+            der = results["SEQ1"]['der']
+            der_tones = []
+            for f0 in der['tone_analysis']['freqs_nominal']:
+                tone_info = der['tone_analysis']['tones'][f0]
+                der_tones.append({
+                    "Frequency_estimated": round(tone_info['f_est'], 2),
+                    "Amplitude_dBFS": round(tone_info['A_rms_dbfs'], 2),
+                    "Result": "PASS" if tone_info['tone_ok'] else "FAIL"
+                })
+            
+            json_output["Tests"].append({
+                "AltavozDerecho": {
+                    "Result": "PASS" if der['overall_ok'] else "FAIL",
+                    "Tones": der_tones,
+                    "QualityMetrics": {
+                        "THD+N": {
+                            "Value_dB": round(der['noise_analysis']['thdn_db'], 2),
+                            "Value_percent": round(der['noise_analysis']['thdn_pct'], 2),
+                            "Result": "PASS" if der['noise_analysis']['ok']['THDN'] else "FAIL"
+                        },
+                        "SNR": {
+                            "Value_dB": round(der['noise_analysis']['snr_db'], 2),
+                            "Value_percent": round(der['noise_analysis']['snr_pct'], 2),
+                            "Result": "PASS" if der['noise_analysis']['ok']['SNR'] else "FAIL"
+                        },
+                        "THD": {
+                            "Value_dB": round(der['noise_analysis']['thd_db'], 2),
+                            "Value_percent": round(der['noise_analysis']['thd_pct'], 2),
+                            "Result": "PASS" if der['noise_analysis']['ok']['THD'] else "FAIL"
+                        }
+                    }
+                }
+            })
+            
+            # Altavoz Izquierdo
+            izq = results["SEQ1"]['izq']
+            izq_tones = []
+            for f0 in izq['tone_analysis']['freqs_nominal']:
+                tone_info = izq['tone_analysis']['tones'][f0]
+                izq_tones.append({
+                    "Frequency_estimated": round(tone_info['f_est'], 2),
+                    "Amplitude_dBFS": round(tone_info['A_rms_dbfs'], 2),
+                    "Result": "PASS" if tone_info['tone_ok'] else "FAIL"
+                })
+            
+            json_output["Tests"].append({
+                "AltavozIzquierdo": {
+                    "Result": "PASS" if izq['overall_ok'] else "FAIL",
+                    "Tones": izq_tones,
+                    "QualityMetrics": {
+                        "THD+N": {
+                            "Value_dB": round(izq['noise_analysis']['thdn_db'], 2),
+                            "Value_percent": round(izq['noise_analysis']['thdn_pct'], 2),
+                            "Result": "PASS" if izq['noise_analysis']['ok']['THDN'] else "FAIL"
+                        },
+                        "SNR": {
+                            "Value_dB": round(izq['noise_analysis']['snr_db'], 2),
+                            "Value_percent": round(izq['noise_analysis']['snr_pct'], 2),
+                            "Result": "PASS" if izq['noise_analysis']['ok']['SNR'] else "FAIL"
+                        },
+                        "THD": {
+                            "Value_dB": round(izq['noise_analysis']['thd_db'], 2),
+                            "Value_percent": round(izq['noise_analysis']['thd_pct'], 2),
+                            "Result": "PASS" if izq['noise_analysis']['ok']['THD'] else "FAIL"
+                        }
+                    }
+                }
+            })
+        
+        # Micrófono
+        if results.get("SEQ2") and not results.get("SEQ2_error"):
+            mic = results["SEQ2"]
+            mic_tones = []
+            for f0 in mic['tone_analysis']['freqs_nominal']:
+                tone_info = mic['tone_analysis']['tones'][f0]
+                mic_tones.append({
+                    "Frequency_estimated": round(tone_info['f_est'], 2),
+                    "Amplitude_dBFS": round(tone_info['A_rms_dbfs'], 2),
+                    "Result": "PASS" if tone_info['tone_ok'] else "FAIL"
+                })
+            
+            json_output["Tests"].append({
+                "Microfono": {
+                    "Result": "PASS" if mic['overall_ok'] else "FAIL",
+                    "Tones": mic_tones,
+                    "QualityMetrics": {
+                        "THD+N": {
+                            "Value_dB": round(mic['noise_analysis']['thdn_db'], 2),
+                            "Value_percent": round(mic['noise_analysis']['thdn_pct'], 2),
+                            "Result": "PASS" if mic['noise_analysis']['ok']['THDN'] else "FAIL"
+                        },
+                        "SNR": {
+                            "Value_dB": round(mic['noise_analysis']['snr_db'], 2),
+                            "Value_percent": round(mic['noise_analysis']['snr_pct'], 2),
+                            "Result": "PASS" if mic['noise_analysis']['ok']['SNR'] else "FAIL"
+                        },
+                        "THD": {
+                            "Value_dB": round(mic['noise_analysis']['thd_db'], 2),
+                            "Value_percent": round(mic['noise_analysis']['thd_pct'], 2),
+                            "Result": "PASS" if mic['noise_analysis']['ok']['THD'] else "FAIL"
+                        }
+                    }
+                }
+            })
+        
+        # Overall result
+        all_ok = (
+            results.get("SEQ1") and results["SEQ1"]["overall_ok"] and
+            results.get("SEQ2") and results["SEQ2"]["overall_ok"] and
+            not results.get("SEQ1_error") and not results.get("SEQ2_error")
+        )
+        json_output["OverallResult"] = "PASS" if all_ok else "FAIL"
+        
+        print("\n" + "="*70)
+        print("RESULTADO GLOBAL: JSON")
+        print("="*70)
+        print("\n" + json.dumps(json_output, separators=(',', ':')))
 
 
 def main():

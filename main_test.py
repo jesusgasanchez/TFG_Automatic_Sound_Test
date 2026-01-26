@@ -31,7 +31,7 @@ import soundfile as sf
 sys.path.insert(0, str(Path(__file__).parent / "app" / "src"))
 from app.src.filter import BandpassFilter
 from app.src.tone_analyzer import ToneAnalyzer
-from app.src.noise_analyzer_test import NoiseAnalyzer
+from app.src.noise_analyzer import NoiseAnalyzer
 
 
 class AudioAnalysisTestPipeline:

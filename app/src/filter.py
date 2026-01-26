@@ -73,10 +73,10 @@ class BandpassFilter:
         max_out = float(np.max(mag_out)) if mag_out.size > 0 else 0.0
         ratio = max_out / max_in if max_in > 0 else 0.0
         
-        print("\n[FILTRO] Espectro tras aplicar máscara:")
-        print(f"  Máx. magnitud dentro de banda : {max_in:.6f}")
-        print(f"  Máx. magnitud fuera de banda  : {max_out:.6f}")
-        print(f"  Relación fuera/dentro         : {ratio:.6f}")
+        #print("\n[FILTRO] Espectro tras aplicar máscara:")
+        #print(f"  Máx. magnitud dentro de banda : {max_in:.6f}")
+        #print(f"  Máx. magnitud fuera de banda  : {max_out:.6f}")
+        #print(f"  Relación fuera/dentro         : {ratio:.6f}")
         
         # Volver al dominio temporal
         x_passed = np.fft.irfft(X_passed, n=N)

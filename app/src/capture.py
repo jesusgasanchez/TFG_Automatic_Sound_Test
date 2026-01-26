@@ -54,6 +54,17 @@ class AudioCapture:
         
         self.record_channels = config["audio"]["record_channels"]
         self.route_mono_to = config["audio"]["route_mono_to"]
+        
+        # Caché de dispositivos - precalcular índices una sola vez
+        self._devices_cache = sd.query_devices()
+        self._input_device_idx = None
+        self._output_device_idx = None
+        
+        # Precalcular índices si los nombres están configurados
+        if self.input_device_name:
+            self._input_device_idx = self._find_device_index(self.input_device_name, want_output=False)
+        if self.output_device_name:
+            self._output_device_idx = self._find_device_index(self.output_device_name, want_output=True)
     
     @staticmethod
     def to_float32(x: np.ndarray) -> np.ndarray:
@@ -99,9 +110,9 @@ class AudioCapture:
             return np.column_stack([np.zeros_like(x[:, 1]), x[:, 1]])
         return x
     
-    def pick_device_index(self, name_substr: str, want_output: bool = True) -> int:
+    def _find_device_index(self, name_substr: str, want_output: bool = True) -> int:
         """
-        Busca índice de dispositivo por nombre.
+        Busca índice de dispositivo por nombre usando caché.
         
         Args:
             name_substr: Subcadena a buscar en el nombre del dispositivo
@@ -120,7 +131,7 @@ class AudioCapture:
                 f"Verifique la configuracion."
             )
         
-        devs = sd.query_devices()
+        devs = self._devices_cache
         device_type = "salida" if want_output else "entrada"
         
         for i, d in enumerate(devs):
@@ -146,6 +157,26 @@ class AudioCapture:
         )
         
         raise RuntimeError(error_msg)
+    
+    def pick_device_index(self, name_substr: str, want_output: bool = True) -> int:
+        """
+        Retorna índice de dispositivo precalculado o lo busca.
+        
+        Args:
+            name_substr: Subcadena a buscar en el nombre del dispositivo
+            want_output: True para dispositivo de salida, False para entrada
+        
+        Returns:
+            int: Índice del dispositivo encontrado
+        """
+        # Usar caché si coincide con los dispositivos configurados
+        if not want_output and name_substr == self.input_device_name and self._input_device_idx is not None:
+            return self._input_device_idx
+        if want_output and name_substr == self.output_device_name and self._output_device_idx is not None:
+            return self._output_device_idx
+        
+        # Buscar si no está en caché
+        return self._find_device_index(name_substr, want_output)
     
     def send_udp_command(self, message_bytes: bytes, host: str):
         """Envía comando UDP a la pantalla."""
@@ -241,23 +272,15 @@ class AudioCapture:
         Returns:
             Dict con claves 'der', 'izq', cada una con (audio_data, sample_rate)
         """
-        print("\n" + "="*70)
-        print("EJECUTANDO LAS 2 VARIANTES DE SECUENCIA 1")
-        print("="*70)
-        
         results = {}
         
         # Captura 1: Senal derecha
-        print("\n[1/2] Capturando senal DERECHA...")
+        print("\n[1/2] Capturando senial ALTAVOZ DERECHO...")
         results['der'] = self.run_sequence_1(self.screen_tone_uri_der)
         
         # Captura 2: Senal izquierda
-        print("\n[2/2] Capturando senal IZQUIERDA...")
+        print("\n[2/2] Capturando senial ALTAVOZ IZQUIERDO...")
         results['izq'] = self.run_sequence_1(self.screen_tone_uri_izq)
-        
-        print("\n" + "="*70)
-        print("CAPTURAS DE SECUENCIA 1 COMPLETADAS")
-        print("="*70)
         
         return results
     
@@ -268,6 +291,7 @@ class AudioCapture:
         Returns:
             Tuple[np.ndarray, int]: (audio_data, sample_rate)
         """
+        print("\nCapturando senial MICROFONO...")
         print("\n=== SECUENCIA 2: PC -> Pantalla -> Mic AUX ===")
         
         out_idx = self.pick_device_index(self.output_device_name, want_output=True)
