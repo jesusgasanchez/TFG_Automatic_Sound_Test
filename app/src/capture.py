@@ -17,6 +17,8 @@ import sounddevice as sd
 import soundfile as sf
 from scipy.signal import resample_poly
 
+import subprocess
+import platform
 
 class AudioCapture:
     """Maneja la captura y emisión de audio para SEQ1 y SEQ2."""
@@ -187,7 +189,44 @@ class AudioCapture:
             print(f"[UDP] Comando enviado a {host}:{self.port}")
         finally:
             s.close()
+
     
+    def wait_hosts_reachable(self, intervalo_s: float = 1.0, timeout_ping_s: float = 1.0):
+        """
+        Bloquea la ejecución hasta que TODOS los hosts configurados
+        respondan a ping (ICMP echo).
+        """
+        if getattr(self, "_hosts_ready", False):
+            return
+
+        system = platform.system().lower()
+
+        print("[NET] Esperando que los hosts estén accesibles por red...")
+
+        for host in self.hosts:
+            print(f"[NET] Esperando respuesta de {host} ...")
+
+            while True:
+                if system == "windows":
+                    cmd = ["ping", "-n", "1", "-w", str(int(timeout_ping_s * 1000)), host]
+                else:
+                    cmd = ["ping", "-c", "1", "-W", str(int(timeout_ping_s)), host]
+                result = subprocess.run(
+                    cmd,
+                    stdout=subprocess.DEVNULL,
+                    stderr=subprocess.DEVNULL
+                )
+
+                if result.returncode == 0:
+                    print(f"[NET] Host {host} accesible")
+                    break
+
+                time.sleep(intervalo_s)
+
+        self._hosts_ready = True
+
+
+
     def build_cmd_test_speakers(self, uri: str, volume: int = 100) -> Dict[str, Any]:
         """Construye comando para reproducir en altavoces de pantalla."""
         return {
@@ -217,6 +256,7 @@ class AudioCapture:
         with sd.OutputStream(device=out_idx, samplerate=fs, channels=2, dtype="float32") as stream:
             stream.write(audio)
     
+
     def run_sequence_1(self, tone_uri: str) -> Tuple[np.ndarray, int]:
         """
         Secuencia 1: Pantalla emite por sus altavoces -> Mic AUX captura.
@@ -244,12 +284,13 @@ class AudioCapture:
         stream.start()
         buffer = []
         block = int(0.05 * self.fs)
-        
+
         # Orden a la pantalla para reproducir
         cmd = self.build_cmd_test_speakers(tone_uri, volume=100)
         msg = json.dumps(cmd).encode("utf-8")
         for host in self.hosts:
             self.send_udp_command(msg, host)
+            
         
         # Capturar
         start_time = time.time()
@@ -273,11 +314,13 @@ class AudioCapture:
             Dict con claves 'der', 'izq', cada una con (audio_data, sample_rate)
         """
         results = {}
-        
+
         # Captura 1: Senal derecha
         print("\n[1/2] Capturando senial ALTAVOZ DERECHO...")
         results['der'] = self.run_sequence_1(self.screen_tone_uri_der)
         
+        time.sleep(1.0)
+
         # Captura 2: Senal izquierda
         print("\n[2/2] Capturando senial ALTAVOZ IZQUIERDO...")
         results['izq'] = self.run_sequence_1(self.screen_tone_uri_izq)

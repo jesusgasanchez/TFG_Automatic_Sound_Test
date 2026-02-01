@@ -185,6 +185,9 @@ class AudioAnalysisPipeline:
         # Inicializar módulo de captura
         capture = AudioCapture(self.config_captura, self.fs)
         
+        # Esperar a que la pantalla esté realmente accesible por red
+        capture.wait_hosts_reachable()
+
         # Diccionario compartido para resultados
         results = {}
         
@@ -487,9 +490,8 @@ def main():
         print("\n\n[INFO] Ejecución interrumpida por el usuario.")
         sys.exit(130)
     except Exception as e:
-        print(f"\n[ERROR FATAL] {str(e)}")
-        import traceback
-        traceback.print_exc()
+        print("\n[ERROR FATAL]", file=sys.stderr)
+        print(str(e), file=sys.stderr)
         sys.exit(1)
 
 

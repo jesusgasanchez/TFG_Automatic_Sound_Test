@@ -1,168 +1,117 @@
 {
   "descripcion": "Configuración de perfiles de análisis de tono y ruido. Hay 8 perfiles: z50_seq1, z50_seq2, z70v2_seq1, z70v2_seq2, z100_seq1, z100_seq2, base_seq1, base_seq2",
-  
+
+  "documentacion_global": {
+    "analisis_tono": {
+      "use_target_levels": "Si true, valida amplitud contra target_levels_dbfs usando target_tol_db. Si false, valida amplitud contra el rango rms_min_dbfs y rms_max_dbfs.",
+      "auto_tune_freqs": "Si true, estima la frecuencia real de cada tono buscando el pico cerca de la frecuencia nominal (dentro de search_width_hz). Si false, usa directamente las frecuencias nominales.",
+      "frecuencias_nominales": "Frecuencias esperadas de los tonos en Hz.",
+      "target_levels_dbfs": "Nivel objetivo por tono en dBFS (referencia) para validación en modo use_target_levels.",
+      "target_tol_db": "Tolerancia en dB para comparar amplitud medida frente a target_levels_dbfs.",
+      "balance_tol_db": "Tolerancia en dB para el equilibrio genérico: desviación permitida de cada tono respecto a la media (en dB).",
+      "balance_pattern_tol_db": "Tolerancia en dB para el equilibrio por patrón: diferencia permitida entre el patrón relativo medido y el patrón relativo esperado. Si es <= 0, el análisis por patrón no se realiza.",
+      "freq_tol_hz": "Tolerancia absoluta en Hz para la frecuencia detectada.",
+      "freq_tol_rel": "Tolerancia relativa aplicada como abs(f_nom)*freq_tol_rel. Se usa la mayor entre freq_tol_hz y esta tolerancia relativa.",
+      "search_width_hz": "Ancho de búsqueda en Hz alrededor de cada frecuencia nominal para localizar el pico cuando auto_tune_freqs está activo.",
+      "rms_min_dbfs": "Nivel RMS mínimo aceptable en dBFS. Señales más débiles se consideran inválidas.",
+      "rms_max_dbfs": "Nivel RMS máximo aceptable en dBFS. Señales más fuertes sugieren saturación."
+    },
+    "analisis_ruido": {
+      "trim_start_ms": "Milisegundos a recortar del inicio para evitar transitorios.",
+      "trim_end_ms": "Milisegundos a recortar del final para evitar transitorios.",
+      "use_hann_window": "Si true, aplica ventana Hann antes de análisis espectral para reducir fugas.",
+      "band_low_hz": "Frecuencia mínima considerada en el análisis de ruido.",
+      "band_high_hz": "Frecuencia máxima considerada en el análisis (null significa Nyquist = fs/2).",
+      "peak_margin_db": "Margen en dB para decidir picos significativos en espectro (si aplica).",
+      "mask_half_width_bins": "Número de bins FFT a cada lado de un pico a enmascarar (si aplica).",
+      "min_bin_for_mask": "Bin FFT mínimo desde el que se aplica enmascaramiento (si aplica).",
+      "umbrales": {
+        "thdn_max_db": "Umbral máximo permitido para THD+N en dB (más bajo es mejor).",
+        "thd_max_db": "Umbral máximo permitido para THD en dB (más bajo es mejor).",
+        "snr_min_db": "Umbral mínimo requerido para SNR en dB (más alto es mejor)."
+      }
+    },
+    
+    "parametros_que_cambian_por_perfil": {
+        "analisis_tono": [
+            "target_levels_dbfs",
+            "target_tol_db",
+            "balance_pattern_tol_db"
+        ],
+        "analisis_ruido": [
+            "umbrales.thdn_max_db",
+            "umbrales.thd_max_db",
+            "umbrales.snr_min_db"
+        ]
+    },
+
+    "parametros_desactivados": [
+      {
+        "condicion": "analisis_tono.use_target_levels = true",
+        "parametros_sin_efecto_en_decision": [
+          "analisis_tono.rms_min_dbfs",
+          "analisis_tono.rms_max_dbfs"
+        ],
+        "explicacion": "En el modo con niveles objetivo, el OK/NOK por tono usa amp_target_ok (objetivo), freq_ok y balance. El rango rms_min_dbfs/rms_max_dbfs se calcula pero no se usa para decidir tone_ok."
+      },
+      {
+        "condicion": "analisis_tono.use_target_levels = false",
+        "parametros_sin_efecto_en_decision": [
+          "analisis_tono.target_levels_dbfs",
+          "analisis_tono.target_tol_db"
+        ],
+        "explicacion": "Si no se usan niveles objetivo, target_levels_dbfs y target_tol_db no participan en el OK/NOK final."
+      },
+      {
+        "condicion": "analisis_tono.auto_tune_freqs = false",
+        "parametros_sin_efecto": [
+          "analisis_tono.search_width_hz"
+        ],
+        "explicacion": "Si no se autoestima la frecuencia, no se busca pico en FFT y search_width_hz no se usa."
+      },
+      {
+        "condicion": "analisis_tono.balance_pattern_tol_db <= 0",
+        "parametros_sin_efecto_en_decision": [
+          "analisis_tono.balance_pattern_tol_db"
+        ],
+        "explicacion": "Si balance_pattern_tol_db no está activado, no se calcula equilibrio por patrón y la decisión de balance se basa en balance_tol_db."
+      },
+      {
+        "condicion": "analisis_tono.use_target_levels = true AND analisis_tono.balance_pattern_tol_db > 0",
+        "parametros_sin_efecto_en_decision": [
+          "analisis_tono.balance_tol_db"
+        ],
+        "explicacion": "Con patrón activo, el balance usado para tone_ok es el del patrón (amp_balance_pattern_ok). El balance genérico se calcula pero no decide (en este modo)."
+      }
+    ]
+  },
+
   "z50_seq1": {
     "nombre": "Z50 SEQ1",
     "tipo_secuencia": "SEQ1",
-    
     "analisis_tono": {
-      "frecuencias_nominales": [500.0, 1000.0, 2000.0, 7000.0],
-      "_comentario_freqs": "Frecuencias esperadas de los tonos en Hz",
-      
-      "target_levels_dbfs": {
-        "500.0": -34.9,
-        "1000.0": -23.8,
-        "2000.0": -37.5,
-        "7000.0": -23.4
-      },
-      "_comentario_levels": "Niveles calibrados con Z50_Altavoz_OK.json (6 muestras): 500Hz=-34.9, 1000Hz=-23.8, 2000Hz=-37.5, 7000Hz=-23.4 dBFS",
-      
-      "target_tol_db": 12.0,
-      "_comentario_target_tol": "Tolerancia ±8 dB: 500Hz rango=6.6dB, 1000Hz=0.7dB, 2000Hz=6.9dB, 7000Hz=4.6dB",
-      
-      "freq_tol_hz": 1.0,
-      "_comentario_freq_tol_hz": "Tolerancia absoluta en Hz para la frecuencia detectada (ej: 1000 Hz ±1 Hz)",
-      
-      "freq_tol_rel": 0.001,
-      "_comentario_freq_tol_rel": "Tolerancia relativa para la frecuencia (0.001 = 0.1%). Se usa max(freq_tol_hz, freq_nominal x freq_tol_rel). Se hace porque las frecuencias más altas pueden tener más variación",
-      
-      "balance_tol_db": 6.0,
-      "_comentario_balance_tol": "Tolerancia máxima en dB entre el nivel más alto y más bajo de todos los tonos.",
-      
-      "balance_pattern_tol_db": 16.0,
-      "_comentario_balance_pattern": "Tolerancia ±16 dB para pattern_offset (medido: 500Hz=5.6 a 10.0, 1000Hz=-15.8 a -13.5, 2000Hz=-7.6 a -2.4, 7000Hz=8.6 a 15.4)",
-      
-      "use_target_levels": true,
-      "_comentario_use_targets": "Si true, valida que los niveles estén dentro de target_levels_dbfs ± target_tol_db",
-      
-      "auto_tune_freqs": true,
-      "_comentario_auto_tune": "Si true, busca automáticamente el pico más cercano a cada frecuencia nominal dentro de search_width_hz",
-      
-      "search_width_hz": 10.0,
-      "_comentario_search_width": "Ancho de búsqueda en Hz alrededor de la frecuencia nominal para auto_tune_freqs",
-      
-      "rms_min_dbfs": -90.0,
-      "_comentario_rms_min": "Nivel RMS mínimo aceptable de la señal en dBFS. Señales más débiles se consideran inválidas",
-      
-      "rms_max_dbfs": 0.0,
-      "_comentario_rms_max": "Nivel RMS máximo aceptable de la señal en dBFS. Señales más fuertes indican saturación"
-    },
-    
-    "analisis_ruido": {
-      "trim_start_ms": 100.0,
-      "_comentario_trim_start": "Milisegundos a recortar del inicio de la señal para evitar transitorios",
-      
-      "trim_end_ms": 100.0,
-      "_comentario_trim_end": "Milisegundos a recortar del final de la señal para evitar transitorios",
-      
-      "use_hann_window": true,
-      "_comentario_hann": "Si true, aplica ventana Hann a la señal antes del análisis FFT para reducir fugas espectrales",
-      
-      "band_low_hz": 20.0,
-      "_comentario_band_low": "Frecuencia mínima en Hz a considerar en el análisis de ruido (elimina frecuencias subsónicas)",
-      
-      "band_high_hz": null,
-      "_comentario_band_high": "Frecuencia máxima en Hz a considerar (null = Nyquist frequency = fs/2)",
-      
-      "peak_margin_db": 8.0,
-      "_comentario_peak_margin": "Margen en dB bajo el pico más alto para considerar un pico como válido en el espectro",
-      
-      "mask_half_width_bins": 3,
-      "_comentario_mask_bins": "Número de bins FFT a cada lado de un pico de tono a enmascarar al calcular ruido",
-      
-      "min_bin_for_mask": 2,
-      "_comentario_min_bin": "Bin FFT mínimo desde el cual se aplica enmascaramiento de picos",
-      
-      "umbrales": {
-        "thdn_max_db": -1.5,
-        "_comentario_thdn": "THD+N calibrado con Z50_Altavoz_OK: -6.83 a -3.85 dB, umbral -3.5 dB con margen",
-        
-        "thd_max_db": -2.0,
-        "_comentario_thd": "THD calibrado con Z50_Altavoz_OK: -8.24 a -5.31 dB, umbral -5.0 dB con margen",
-        
-        "snr_min_db": 8.3,
-        "_comentario_snr": "SNR calibrado con Z50_Altavoz_OK: 57.88 a 59.93 dB, umbral 57.0 dB con margen"
-      }
-    }
-  },
-  
-  "z50_seq2": {
-    "nombre": "Z50 SEQ2",
-    "_comentario": "Perfil Z50 calibrado con 3 datasets: Z50_MIC_OK_1 (5), Z50_MIC_OK_2 (5), Z50_MIC_OK_3 (10) = 20 muestras",
-    "tipo_secuencia": "SEQ2",
-    
-    "analisis_tono": {
-      "frecuencias_nominales": [500.0, 1000.0, 2000.0, 7000.0],
-      "target_levels_dbfs": {
-        "500.0": -49.5,
-        "1000.0": -38.0,
-        "2000.0": -50.0,
-        "7000.0": -30.0
-      },
-      "_comentario_levels": "Medias combinadas: 500Hz=-49.5, 1000Hz=-46.5, 2000Hz=-71.0, 7000Hz=-30.0 dBFS",
-      
-      "target_tol_db": 16.0,
-      "_comentario_target_tol": "Tolerancia ±16 dB para cubrir rangos: 500Hz=-55.4 a -40.6, 1000Hz=-53.7 a -39.9, 2000Hz=-77.0 a -62.3, 7000Hz=-40.9 a -23.5",
-      
-      "freq_tol_hz": 1.0,
-      "freq_tol_rel": 0.001,
-      "balance_tol_db": 6.0,
-      "balance_pattern_tol_db": 32.0,
-      "_comentario_balance_pattern": "Tolerancia ±32 dB: pattern_offset varía de -27.5 a +31.2 dB entre datasets",
       "use_target_levels": true,
       "auto_tune_freqs": true,
-      "search_width_hz": 10.0,
-      "rms_min_dbfs": -90.0,
-      "rms_max_dbfs": 0.0
-    },
-    
-    "analisis_ruido": {
-      "trim_start_ms": 100.0,
-      "trim_end_ms": 100.0,
-      "use_hann_window": true,
-      "band_low_hz": 20.0,
-      "band_high_hz": null,
-      "peak_margin_db": 8.0,
-      "mask_half_width_bins": 3,
-      "min_bin_for_mask": 2,
-      "umbrales": {
-        "thdn_max_db": 2.5,
-        "_comentario_thdn": "THD+N combinado 3 datasets: peor=-1.84 (MIC_OK_1), mejor=10.20 (MIC_OK_3), umbral 11.0",
-        
-        "thd_max_db": 1.0,
-        "_comentario_thd": "THD combinado 3 datasets: peor=-2.94 (MIC_OK_1), mejor=9.36 (MIC_OK_3), umbral 10.0",
-        
-        "snr_min_db": 0.5,
-        "_comentario_snr": "SNR combinado 3 datasets: mínimo=33.63 (MIC_OK_3), máximo=46.80 (MIC_OK_2), umbral 33.0"
-      }
-    }
-  },
-  
-  "z70v2_seq1": {
-    "nombre": "Z70v2 SEQ1",
-    "_comentario": "Perfil calibrado con Z70_Altavoz_OK.json (20 muestras)",
-    "tipo_secuencia": "SEQ1",
-    
-    "analisis_tono": {
+
       "frecuencias_nominales": [500.0, 1000.0, 2000.0, 7000.0],
       "target_levels_dbfs": {
-        "500.0": -26.9,
-        "1000.0": -5.1,
-        "2000.0": -17.8,
-        "7000.0": -20.0
+        "500.0": -37.0,
+        "1000.0": -33.77,
+        "2000.0": -36.85,
+        "7000.0": -34.64
       },
-      "target_tol_db": 10.0,
-      "freq_tol_hz": 1.0,
-      "freq_tol_rel": 0.001,
+
+      "target_tol_db": 12.5,
       "balance_tol_db": 6.0,
       "balance_pattern_tol_db": 10.0,
-      "use_target_levels": true,
-      "auto_tune_freqs": true,
+
+      "freq_tol_hz": 1.0,
+      "freq_tol_rel": 0.001,
       "search_width_hz": 10.0,
+
       "rms_min_dbfs": -90.0,
       "rms_max_dbfs": 0.0
     },
-    
     "analisis_ruido": {
       "trim_start_ms": 100.0,
       "trim_end_ms": 100.0,
@@ -173,41 +122,125 @@
       "mask_half_width_bins": 3,
       "min_bin_for_mask": 2,
       "umbrales": {
-        "thdn_max_db": -11.5,
-        "_comentario_thdn": "Calibrado Z70_Altavoz_OK: -16.21 a -14.98 dB, umbral -14.5",
-        "thd_max_db": -13.0,
-        "_comentario_thd": "Calibrado Z70_Altavoz_OK: -17.59 a -16.37 dB, umbral -16.0",
-        "snr_min_db": 20.0,
-        "_comentario_snr": "Calibrado Z70_Altavoz_OK: 66.42 a 68.76 dB, umbral 66.0"
+        "thdn_max_db": -4.3,
+        "thd_max_db": -5.5,
+        "snr_min_db": 10.0
       }
     }
   },
-  
+
+  "z50_seq2": {
+    "nombre": "Z50 SEQ2",
+    "tipo_secuencia": "SEQ2",
+    "analisis_tono": {
+      "use_target_levels": true,
+      "auto_tune_freqs": true,
+
+      "frecuencias_nominales": [500.0, 1000.0, 2000.0, 7000.0],
+      "target_levels_dbfs": {
+        "500.0": -39.8,
+        "1000.0": -40.1,
+        "2000.0": -42.7,
+        "7000.0": -39.3
+      },
+
+      "target_tol_db": 6.5,
+      "balance_tol_db": 6.0,
+      "balance_pattern_tol_db": 8.0,
+
+      "freq_tol_hz": 1.0,
+      "freq_tol_rel": 0.001,
+      "search_width_hz": 10.0,
+
+      "rms_min_dbfs": -90.0,
+      "rms_max_dbfs": 0.0
+    },
+    "analisis_ruido": {
+      "trim_start_ms": 100.0,
+      "trim_end_ms": 100.0,
+      "use_hann_window": true,
+      "band_low_hz": 20.0,
+      "band_high_hz": null,
+      "peak_margin_db": 8.0,
+      "mask_half_width_bins": 3,
+      "min_bin_for_mask": 2,
+      "umbrales": {
+        "thdn_max_db": -6.49,
+        "thd_max_db": -7.62,
+        "snr_min_db": 11.54
+      }
+    }
+  },
+
+  "z70v2_seq1": {
+    "nombre": "Z70v2 SEQ1",
+    "tipo_secuencia": "SEQ1",
+    "analisis_tono": {
+      "use_target_levels": true,
+      "auto_tune_freqs": true,
+
+      "frecuencias_nominales": [500.0, 1000.0, 2000.0, 7000.0],
+      "target_levels_dbfs": {
+        "500.0": -27.0,
+        "1000.0": -7.5,
+        "2000.0": -18.7,
+        "7000.0": -20.5
+      },
+
+      "target_tol_db": 6.5,
+      "balance_tol_db": 6.0,
+      "balance_pattern_tol_db": 6.0,
+
+      "freq_tol_hz": 1.0,
+      "freq_tol_rel": 0.001,
+      "search_width_hz": 10.0,
+
+      "rms_min_dbfs": -90.0,
+      "rms_max_dbfs": 0.0
+    },
+    "analisis_ruido": {
+      "trim_start_ms": 100.0,
+      "trim_end_ms": 100.0,
+      "use_hann_window": true,
+      "band_low_hz": 20.0,
+      "band_high_hz": null,
+      "peak_margin_db": 8.0,
+      "mask_half_width_bins": 3,
+      "min_bin_for_mask": 2,
+      "umbrales": {
+        "thdn_max_db": -15.86,
+        "thd_max_db": -16.59,
+        "snr_min_db": 18.79
+      }
+    }
+  },
+
   "z70v2_seq2": {
     "nombre": "Z70v2 SEQ2",
-    "_comentario": "Perfil calibrado con Z70_MIC_OK (10) + Z70_MIC_OK_2 (10) = 20 muestras",
     "tipo_secuencia": "SEQ2",
-    
     "analisis_tono": {
-      "frecuencias_nominales": [500.0, 1000.0, 2000.0, 7000.0],
-      "target_levels_dbfs": {
-        "500.0": -38.7,
-        "1000.0": -11.9,
-        "2000.0": -37.2,
-        "7000.0": -31.2
-      },
-      "target_tol_db": 15.0,
-      "freq_tol_hz": 1.0,
-      "freq_tol_rel": 0.001,
-      "balance_tol_db": 6.0,
-      "balance_pattern_tol_db": 15.0,
       "use_target_levels": true,
       "auto_tune_freqs": true,
+
+      "frecuencias_nominales": [500.0, 1000.0, 2000.0, 7000.0],
+      "target_levels_dbfs": {
+        "500.0": -35.99,
+        "1000.0": -11.46,
+        "2000.0": -32.98,
+        "7000.0": -28.98
+      },
+
+      "target_tol_db": 6.5,
+      "balance_tol_db": 6.0,
+      "balance_pattern_tol_db": 6.0,
+
+      "freq_tol_hz": 1.0,
+      "freq_tol_rel": 0.001,
       "search_width_hz": 10.0,
+
       "rms_min_dbfs": -90.0,
       "rms_max_dbfs": 0.0
     },
-    
     "analisis_ruido": {
       "trim_start_ms": 100.0,
       "trim_end_ms": 100.0,
@@ -218,41 +251,39 @@
       "mask_half_width_bins": 3,
       "min_bin_for_mask": 2,
       "umbrales": {
-        "thdn_max_db": -10.5,
-        "_comentario_thdn": "Combinado Z70_MIC: -13.75 a -12.51 dB, umbral -12.0",
-        "thd_max_db": -12.0,
-        "_comentario_thd": "Combinado Z70_MIC: -15.18 a -13.86 dB, umbral -13.5",
-        "snr_min_db": 15.0,
-        "_comentario_snr": "Combinado Z70_MIC: 47.22 a 52.62 dB, umbral 47.0"
+        "thdn_max_db": -12.82,
+        "thd_max_db": -13.68,
+        "snr_min_db": 16.78
       }
     }
   },
-  
+
   "z100_seq1": {
     "nombre": "Z100 SEQ1",
-    "_comentario": "Perfil calibrado con Z100_Altavoz_OK.json (20 muestras)",
     "tipo_secuencia": "SEQ1",
-    
     "analisis_tono": {
-      "frecuencias_nominales": [500.0, 1000.0, 2000.0, 7000.0],
-      "target_levels_dbfs": {
-        "500.0": -29.5,
-        "1000.0": -23.6,
-        "2000.0": -20.1,
-        "7000.0": -20.1
-      },
-      "target_tol_db": 12.0,
-      "freq_tol_hz": 1.0,
-      "freq_tol_rel": 0.001,
-      "balance_tol_db": 6.0,
-      "balance_pattern_tol_db": 13.0,
       "use_target_levels": true,
       "auto_tune_freqs": true,
+
+      "frecuencias_nominales": [500.0, 1000.0, 2000.0, 7000.0],
+      "target_levels_dbfs": {
+        "500.0": -30.21,
+        "1000.0": -23.04,
+        "2000.0": -18.71,
+        "7000.0": -20.74
+      },
+
+      "target_tol_db": 6.5,
+      "balance_tol_db": 6.0,
+      "balance_pattern_tol_db": 10.0,
+
+      "freq_tol_hz": 1.0,
+      "freq_tol_rel": 0.001,
       "search_width_hz": 10.0,
+
       "rms_min_dbfs": -90.0,
       "rms_max_dbfs": 0.0
     },
-    
     "analisis_ruido": {
       "trim_start_ms": 100.0,
       "trim_end_ms": 100.0,
@@ -263,41 +294,39 @@
       "mask_half_width_bins": 3,
       "min_bin_for_mask": 2,
       "umbrales": {
-        "thdn_max_db": -6.5,
-        "_comentario_thdn": "Calibrado Z100_Altavoz_OK: -10.30 a -8.82 dB, umbral -8.5",
-        "thd_max_db": -8.0,
-        "_comentario_thd": "Calibrado Z100_Altavoz_OK: -11.68 a -10.20 dB, umbral -10.0",
-        "snr_min_db": 11.0,
-        "_comentario_snr": "Calibrado Z100_Altavoz_OK: 64.83 a 66.27 dB, umbral 64.5"
+        "thdn_max_db": -12.54,
+        "thd_max_db": -14.87,
+        "snr_min_db": 17.96
       }
     }
   },
-  
+
   "z100_seq2": {
     "nombre": "Z100 SEQ2",
-    "_comentario": "Perfil calibrado con Z100_MIC_OK_(Regular).json (10 muestras)",
     "tipo_secuencia": "SEQ2",
-    
     "analisis_tono": {
-      "frecuencias_nominales": [500.0, 1000.0, 2000.0, 7000.0],
-      "target_levels_dbfs": {
-        "500.0": -49.7,
-        "1000.0": -34.3,
-        "2000.0": -34.7,
-        "7000.0": -18.1
-      },
-      "target_tol_db": 16.0,
-      "freq_tol_hz": 1.0,
-      "freq_tol_rel": 0.001,
-      "balance_tol_db": 6.0,
-      "balance_pattern_tol_db": 27.0,
       "use_target_levels": true,
       "auto_tune_freqs": true,
+
+      "frecuencias_nominales": [500.0, 1000.0, 2000.0, 7000.0],
+      "target_levels_dbfs": {
+        "500.0": -39.35,
+        "1000.0": -28.0,
+        "2000.0": -34.80,
+        "7000.0": -32.43
+      },
+
+      "target_tol_db": 6.5,
+      "balance_tol_db": 6.0,
+      "balance_pattern_tol_db": 15.0,
+
+      "freq_tol_hz": 1.0,
+      "freq_tol_rel": 0.001,
       "search_width_hz": 10.0,
+
       "rms_min_dbfs": -90.0,
       "rms_max_dbfs": 0.0
     },
-    
     "analisis_ruido": {
       "trim_start_ms": 100.0,
       "trim_end_ms": 100.0,
@@ -308,22 +337,20 @@
       "mask_half_width_bins": 3,
       "min_bin_for_mask": 2,
       "umbrales": {
-        "thdn_max_db": -5.0,
-        "_comentario_thdn": "Calibrado Z100_MIC_OK: -16.66 a -11.39 dB, umbral -11.0",
-        "thd_max_db": -6.5,
-        "_comentario_thd": "Calibrado Z100_MIC_OK: -17.89 a -12.51 dB, umbral -12.0",
-        "snr_min_db": 8.0,
-        "_comentario_snr": "Calibrado Z100_MIC_OK: 46.24 a 49.36 dB, umbral 46.0"
+        "thdn_max_db": -12.8,
+        "thd_max_db": -13.68,
+        "snr_min_db": 16.78
       }
     }
   },
-  
+
   "base_seq1": {
     "nombre": "BASE SEQ1",
-    "_comentario": "Perfil base que acepta cualquier panel SEQ1 (Z50, Z70v2, Z100). Rangos combinados.",
     "tipo_secuencia": "SEQ1",
-    
     "analisis_tono": {
+      "use_target_levels": true,
+      "auto_tune_freqs": true,
+
       "frecuencias_nominales": [500.0, 1000.0, 2000.0, 7000.0],
       "target_levels_dbfs": {
         "500.0": -30.0,
@@ -331,18 +358,18 @@
         "2000.0": -25.0,
         "7000.0": -20.0
       },
+
       "target_tol_db": 20.0,
-      "freq_tol_hz": 5.0,
-      "freq_tol_rel": 0.01,
       "balance_tol_db": 15.0,
       "balance_pattern_tol_db": 40.0,
-      "use_target_levels": true,
-      "auto_tune_freqs": true,
+
+      "freq_tol_hz": 5.0,
+      "freq_tol_rel": 0.01,
       "search_width_hz": 10.0,
+
       "rms_min_dbfs": -90.0,
       "rms_max_dbfs": 0.0
     },
-    
     "analisis_ruido": {
       "trim_start_ms": 100.0,
       "trim_end_ms": 100.0,
@@ -354,21 +381,19 @@
       "min_bin_for_mask": 2,
       "umbrales": {
         "thdn_max_db": 0.0,
-        "_comentario_thdn": "Umbral muy permisivo: acepta hasta 0 dB (100% distorsion)",
         "thd_max_db": 0.0,
-        "_comentario_thd": "Umbral muy permisivo: acepta hasta 0 dB (100% distorsion)",
-        "snr_min_db": 30.0,
-        "_comentario_snr": "Umbral muy permisivo: SNR minimo 30 dB"
+        "snr_min_db": 30.0
       }
     }
   },
-  
+
   "base_seq2": {
     "nombre": "BASE SEQ2",
-    "_comentario": "Perfil base que acepta cualquier panel SEQ2 (Z50, Z70v2, Z100). Rangos combinados.",
     "tipo_secuencia": "SEQ2",
-    
     "analisis_tono": {
+      "use_target_levels": true,
+      "auto_tune_freqs": true,
+
       "frecuencias_nominales": [500.0, 1000.0, 2000.0, 7000.0],
       "target_levels_dbfs": {
         "500.0": -50.0,
@@ -376,18 +401,18 @@
         "2000.0": -50.0,
         "7000.0": -25.0
       },
+
       "target_tol_db": 30.0,
-      "freq_tol_hz": 5.0,
-      "freq_tol_rel": 0.01,
       "balance_tol_db": 15.0,
       "balance_pattern_tol_db": 50.0,
-      "use_target_levels": true,
-      "auto_tune_freqs": true,
+
+      "freq_tol_hz": 5.0,
+      "freq_tol_rel": 0.01,
       "search_width_hz": 10.0,
+
       "rms_min_dbfs": -90.0,
       "rms_max_dbfs": 0.0
     },
-    
     "analisis_ruido": {
       "trim_start_ms": 100.0,
       "trim_end_ms": 100.0,
@@ -399,11 +424,8 @@
       "min_bin_for_mask": 2,
       "umbrales": {
         "thdn_max_db": 20.0,
-        "_comentario_thdn": "Umbral muy permisivo: acepta hasta 20 dB (distorsion muy alta)",
         "thd_max_db": 20.0,
-        "_comentario_thd": "Umbral muy permisivo: acepta hasta 20 dB (distorsion muy alta)",
-        "snr_min_db": 20.0,
-        "_comentario_snr": "Umbral muy permisivo: SNR minimo 20 dB (muy bajo)"
+        "snr_min_db": 20.0
       }
     }
   }

@@ -1,5 +1,5 @@
 {
-  "descripcion": "Configuración de captura de audio (basado en rec.py)",
+  "descripcion": "Configuración de captura de audio para pruebas de pantalla Z50, Z70v2, Z100",
   
   "directorios": {
     "out_dir": "C:\\Users\\jesus.garcia\\Documents\\prueba_sonido\\bloques_tests\\Audios_REC",

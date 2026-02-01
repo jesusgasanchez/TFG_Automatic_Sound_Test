@@ -371,10 +371,12 @@ def main():
         )
         
         sys.exit(0 if all_ok else 1)
-        
+
+
+    #Esto se cambió en el main.py    
     except KeyboardInterrupt:
         print("\n\n[INFO] Ejecución interrumpida por el usuario.")
-        sys.exit(130)
+        sys.exit(130)    
     except Exception as e:
         print(f"\n[ERROR FATAL] {str(e)}")
         import traceback
